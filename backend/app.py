@@ -1,4 +1,4 @@
-"""Job Finder API (Flask). Run locally with `python app.py`; on Vercel it is served by api/index.py."""
+"""Job Finder API (Flask). Run locally with `python app.py`; Vercel serves `app` from this file (see vercel.json)."""
 import hashlib
 import json
 import os
@@ -215,6 +215,13 @@ def saved_remove(job_id):
 def history():
     docs = get_db().searches.find({"user_id": g.user_id}, {"_id": 0, "user_id": 0}).sort("created_at", -1).limit(20)
     return jsonify({"searches": [{**d, "created_at": d["created_at"].isoformat()} for d in docs]})
+
+
+@app.errorhandler(404)
+def not_found(e):
+    # Shows the path Flask actually received, which makes hosting/routing problems obvious.
+    return jsonify({"error": "Not found", "path": request.path,
+                    "hint": "API routes start with /api/, e.g. /api/health"}), 404
 
 
 @app.errorhandler(PyMongoError)

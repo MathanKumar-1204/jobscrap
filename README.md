@@ -8,7 +8,6 @@ JOb/
 │   ├── app.py          routes: search, auth, saved jobs, history
 │   ├── db.py           MongoDB connection + indexes
 │   ├── scrapers/       one module per source, run in parallel
-│   ├── api/index.py    Vercel entry point
 │   └── vercel.json
 └── frontend/           Expo app (web + Android + iOS)
     ├── App.tsx         tabs: Search / Saved / Account
@@ -83,7 +82,9 @@ On a physical phone, `localhost` means the phone itself. Set `EXPO_PUBLIC_API_UR
 3. In MongoDB Atlas, open **Network Access** and allow `0.0.0.0/0`. Vercel has no fixed IPs.
 4. Deploy, then open `https://<your-backend>.vercel.app/api/health`. It should return `"database": true`.
 
-`vercel.json` sends every path to the Flask app and allows 60 s per request. The searches usually take 4–10 s.
+`vercel.json` builds `app.py` with `@vercel/python` and routes every path to it, keeping the original URL so Flask's routes match. A typical search takes 4–10 s.
+
+If you get a **404**, open any URL on the backend: the JSON shows the `path` Flask received. Also check that **Root Directory** is `backend` and that the deployment includes the latest `vercel.json`.
 
 ### Website
 
