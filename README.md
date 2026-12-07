@@ -86,14 +86,12 @@ On a physical phone, `localhost` means the phone itself. Set `EXPO_PUBLIC_API_UR
 
 If you get a **404**, open any URL on the backend: the JSON shows the `path` Flask received. Also check that **Root Directory** is `backend` and that the deployment includes the latest `vercel.json`.
 
-### Website
+### Website → Vercel
 
-```powershell
-cd frontend
-$env:EXPO_PUBLIC_API_URL="https://<your-backend>.vercel.app"; npx expo export -p web
-```
+1. Create a second Vercel project from the same repo with **Root Directory = `frontend`**. [frontend/vercel.json](frontend/vercel.json) already sets the build: it runs `npx expo export -p web` and serves the `dist` folder, with every path falling back to `index.html`.
+2. The backend URL comes from [frontend/.env.production](frontend/.env.production) (`EXPO_PUBLIC_API_URL=https://jobscrap-steel.vercel.app`). Change it there, or override it with an `EXPO_PUBLIC_API_URL` environment variable in Vercel, then redeploy.
 
-Deploy the generated `frontend/dist` folder to any static host. Another option is a second Vercel project with Root Directory `frontend`, build command `npx expo export -p web`, output `dist`, and the `EXPO_PUBLIC_API_URL` env var.
+Without `vercel.json`, Vercel serves the raw `index.ts` source and the browser offers to **download** it instead of showing the site.
 
 ### Android / iOS apps
 
